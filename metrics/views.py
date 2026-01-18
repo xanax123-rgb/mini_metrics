@@ -1,0 +1,35 @@
+from django.shortcuts import get_object_or_404, render
+
+from .models import Category, Metric
+
+
+def list(request):
+    categories = Category.objects.all()
+    metrics = Metric.objects.select_related("category").prefetch_related("tags")
+
+    category_name = None
+
+    if "category" in request.GET:
+        category_id = request.GET["category"]
+        category_name = get_object_or_404(Category, pk=category_id)
+        metrics = metrics.filter(category__id=category_id)
+
+    context = {
+        "categories": categories,
+        "metrics": metrics,
+        "category_name": category_name,
+    }
+
+    return render(request, "metrics/list.html", context)
+
+
+def detail(request, pk: int):
+    metric = get_object_or_404(Metric.objects.select_related("category"), pk=pk)
+
+    if metric.category:
+        category_metrics = metric.category.metrics.all().exclude(pk=metric.pk)
+    else:
+        category_metrics = []
+
+    context = {"metric": metric, "category_metrics": category_metrics}
+    return render(request, "metrics/detail.html", context)

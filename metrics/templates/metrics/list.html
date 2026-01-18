@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">📊 Трекер метрик</h1>
+        <a href="#" class="btn btn-primary">Добавить метрику</a>
+    </div>
+
+    <div class="mb-4 d-flex flex-wrap gap-2">
+        <a href="{% url 'metrics:list' %}" class="btn btn-primary">Все</a>
+
+        {% for category in categories %}
+        <a href="{% url 'metrics:list' %}?category={{ category.id }}" class="btn btn-outline-primary">{{ category.name }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Название</th>
+                        <th>Дата</th>
+                        <th>Значение</th>
+                        <th>Категория</th>
+                        <th>Теги</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for metric in metrics %}
+                        <tr>
+                            <td class="fw-semibold">{{ metric.name }}</td>
+                            <td>{{ metric.created_at }}</td>
+                            <td>{{ metric.value }}</td>
+                            <td>
+                                <span class="badge bg-info text-dark">{{ metric.category.name }}</span>
+                            </td>
+                            <td>
+                                {% for tag in metric.tags.all %}
+                                <span class="badge bg-secondary">{{ tag.name }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'metrics:detail' pk=metric.id %}" class="btn btn-sm btn-outline-primary">Открыть</a>
+                                <a href="#" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock content %}
