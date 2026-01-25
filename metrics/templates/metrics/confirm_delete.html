@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <p>Удаление метрики</p>
+    <p>Вы уверены что вы хотите удалить метрику {{ metric.name }}</p>
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+        <a href="{% url 'metrics:list' %}" class="btn btn-primary">Назад к списку метрик</a>
+    </form>
+{% endblock content %}

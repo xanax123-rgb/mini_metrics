@@ -1,5 +1,6 @@
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import MetricForm
 from .models import Category, Metric
 
 
@@ -33,3 +34,40 @@ def detail(request, pk: int):
 
     context = {"metric": metric, "category_metrics": category_metrics}
     return render(request, "metrics/detail.html", context)
+
+
+def create(request):
+    if request.method == "POST":
+        form = MetricForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("metrics:list")
+    else:
+        form = MetricForm()
+
+    return render(request, "metrics/create.html", {"form": form})
+
+
+def edit(request, pk):
+    metric = get_object_or_404(Metric, pk=pk)
+
+    if request.method == "POST":
+        form = MetricForm(request.POST, instance=metric)
+        if form.is_valid():
+            form.save()
+            return redirect("metrics:list")
+    else:
+        form = MetricForm(instance=metric)
+
+    return render(request, "metrics/edit.html", {"form": form})
+
+
+def delete(request, pk):
+    metric = get_object_or_404(Metric, pk=pk)
+
+    if request.method == "POST":
+        metric.delete()
+        return redirect("metrics:list")
+
+    elif request.method == "GET":
+        return render(request, "metrics/confirm_delete.html", {"metric": metric})
