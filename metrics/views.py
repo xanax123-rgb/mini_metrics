@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import MetricForm
@@ -41,6 +42,8 @@ def create(request):
         form = MetricForm(request.POST)
         if form.is_valid():
             form.save()
+
+            messages.success(request, "✅ Метрика создана!")
             return redirect("metrics:list")
     else:
         form = MetricForm()
@@ -55,6 +58,8 @@ def edit(request, pk):
         form = MetricForm(request.POST, instance=metric)
         if form.is_valid():
             form.save()
+
+            messages.success(request, "✏️ Метрика обновлена!")
             return redirect("metrics:list")
     else:
         form = MetricForm(instance=metric)
@@ -67,6 +72,8 @@ def delete(request, pk):
 
     if request.method == "POST":
         metric.delete()
+
+        messages.success(request, "🗑 Метрика удалена навсегда")
         return redirect("metrics:list")
 
     elif request.method == "GET":
